@@ -1,0 +1,4 @@
+# Keep schedule data out of the repo: the page loads it from the Google Sheet at runtime.
+*.csv
+*.json
+data/

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Bookings Grid View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a front-desk booking board for fitness managers
+   IDEA the appointment book: one lane per staff member, shift as the paper behind, each booking a block on it
+   PICTURE the lane grid itself (day or week), blocks coloured by booking type
+   COLOUR white / near-black ground, ink, Fit Start blue leads, grey for blocked time, orange and green for the rest
+   TYPE Inter Tight + Inter
+   LAYOUT title + stats across the top, controls row, grid full width with sticky names; phone: grid scrolls inside its box */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#14171a,#eef1f4);--mute:light-dark(#5d6670,#9aa4ae);--line:light-dark(#e4e8ec,#262b30);--soft:light-dark(#f4f6f8,#1b1f23);--shift:light-dark(#e9eef4,#232a31);--shiftEdge:light-dark(#c9d3de,#3a4450);--alarm:light-dark(#d91e18,#ff5a4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:28px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+h1{font:700 clamp(28px,4vw,40px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--mute);margin:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:end;margin-bottom:20px}
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stat b{display:block;font:600 26px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:13px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:500 14px Inter,sans-serif;background:none;color:var(--ink);border:0;padding:9px 12px;cursor:pointer;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select,input[type=text]{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+.btn{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;font-size:13px;align-items:center}
+.legend button{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink);font:13px Inter,sans-serif;cursor:pointer;padding:4px 0}
+.legend button[aria-pressed=false]{opacity:.35}
+.legend .k{color:var(--mute)}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
+.sw.sh{background:var(--shift);border:1px solid var(--shiftEdge)}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:78vh}
+.grid{min-width:1640px}
+.grid.wkg{min-width:980px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr) 78px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.head{position:sticky;top:0;background:var(--bg);z-index:3;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.who{padding:8px 12px;border-right:1px solid var(--line);position:sticky;left:0;background:var(--bg);z-index:2}
+.who b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{color:var(--mute);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tot{padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);align-self:center;font-size:13px;color:var(--mute)}
+.tot b{display:block;color:var(--ink);font-size:15px}
+.track{position:relative;min-height:46px}
+.hr{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.ruler{position:relative;height:30px}
+.ruler i{position:absolute;top:8px;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.ruler i:first-child{transform:translateX(3px)}.ruler i:last-child{transform:translateX(calc(-100% - 3px))}
+.shift{position:absolute;top:3px;bottom:3px;background:var(--shift);border-left:2px solid var(--shiftEdge);border-radius:4px}
+.blk{position:absolute;border-radius:5px;background:var(--c);color:#fff;font-size:12px;line-height:1.15;padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:0;text-align:left;font-family:inherit;box-shadow:0 0 0 1px var(--bg)}
+.blk small{display:block;opacity:.85;font-size:11px}
+.blk:hover,.blk:focus-visible{filter:brightness(1.1);outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.blk.x{outline:2px solid var(--alarm)}
+.blk.un{background:repeating-linear-gradient(135deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 72%,#fff) 6px 9px)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wk>div{position:relative;border-left:1px solid var(--line);min-height:50px}
+.wk>div:first-child{border-left:0}
+.wk .shift{top:auto;bottom:6px;height:6px;border-left:0;border-radius:3px;background:var(--shiftEdge)}
+.wk .blk{padding:0;height:12px;border-radius:2px;box-shadow:none}
+.wk .cnt{position:absolute;left:6px;top:4px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.wk .off{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.dh{padding:6px;text-align:center;cursor:pointer}
+.dh:hover{background:var(--soft)}
+.dh b{display:block;color:var(--ink);font-size:13px}
+.empty{padding:60px 20px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin-top:12px}
+#src{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px;background:var(--soft)}
+#src h2{font:600 18px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
+#src p{margin:0 0 12px;color:var(--mute);font-size:14px;max-width:70ch}
+#src .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#src input[type=text]{flex:1 1 320px}
+#status{font-size:13px;color:var(--mute);margin-top:10px}
+#status.err{color:var(--alarm)}
+#detail{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:10}
+#detail h3{margin:0 0 2px;font:600 18px/1.25 "Inter Tight",sans-serif;padding-right:28px}
+#detail .t{color:var(--mute);font-size:14px;margin-bottom:10px}
+#detail dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:14px}
+#detail dt{color:var(--mute)}
+#detail .close{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:8px}
+#detail .close:hover{background:var(--soft)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:13px;z-index:11;max-width:280px}
+@media(max-width:600px){.grid{min-width:1300px}.row{grid-template-columns:120px minmax(0,1fr) 60px}.who{padding:6px 8px}.who span{display:none}}
+@media(hover:none){#tip{display:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>Bookings grid</h1>
+      <p class="sub" id="sub">Each booking as a block on its staff member's shift</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <section id="src" hidden>
+    <h2>Load the schedule</h2>
+    <p>Paste the Google Sheet link. The sheet needs to be shared as "Anyone with the link can view". This page reads the Bookings and Schedule tabs straight from the sheet, and nothing is stored on this site. You can also pick CSV exports of those two tabs.</p>
+    <div class="line">
+      <input type="text" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="Google Sheet link">
+      <button class="btn pri" id="loadSheet">Load sheet</button>
+      <label class="btn" for="files">Choose CSV files</label>
+      <input type="file" id="files" accept=".csv,text/csv" multiple hidden>
+    </div>
+    <div id="status"></div>
+  </section>
+
+  <div id="app" hidden>
+    <div class="ctrl">
+      <div class="seg" id="view"><button data-v="day">Day</button><button data-v="week">Week</button></div>
+      <select id="week" aria-label="Week"></select>
+      <div class="seg" id="days"></div>
+      <select id="club" aria-label="Club"></select>
+      <select id="sort" aria-label="Sort staff"><option value="name">Sort by name</option><option value="count">Most bookings</option><option value="first">Earliest start</option></select>
+      <label class="chk"><input type="checkbox" id="anon"> Hide client names</label>
+      <button class="btn" id="reload" title="Fetch the latest data">Refresh</button>
+      <button class="btn" id="srcBtn">Data source</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="scroll"><div class="grid" id="grid"></div></div>
+    <p class="note">Grey band = scheduled shift. Striped blocks are Fit Starts that are not yet confirmed. A red outline marks two bookings for the same person at the same time. Click any block for details.</p>
+  </div>
+</div>
+<div id="detail" hidden></div>
+<div id="tip" hidden></div>
+
+<script>
+{
+const TYPE_COLORS={'Fit Start':'#2f6fdb','Blocked time':'#7b8794','Manager Comp Session':'#e0762b','Personal Training-Corp':'#22936a'};
+const EXTRA=['#c2417a','#7a5bd6','#b8901a','#1a93ad','#8a6248'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// ---------- parsing ----------
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  const head=(rows.shift()||[]).map(h=>h.trim());
+  return rows.filter(r=>r.some(v=>v.trim())).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||'').trim()])));
+}
+function tm(s){const m=/^(\d{1,2}):(\d{2})\s*([AP])M?$/i.exec(s||'');if(!m)return NaN;let h=+m[1]%12;if(m[3].toUpperCase()==='P')h+=12;return h+ +m[2]/60}
+function dt(s){const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||'');return m?new Date(+m[3],+m[1]-1,+m[2]):null}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const short=c=>c.replace(/^.*LA Fitness - /,'').trim();
+function fmt(h){let m=Math.round((h%1)*60),H=Math.floor(h);if(m===60){H++;m=0}const ap=H>=12&&H<24?'p':'a';H=H%12||12;return H+(m?':'+String(m).padStart(2,'0'):'')+ap}
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+let B=[],SH=[],ROLE={};
+function ingest(bRows,sRows){
+  ROLE={};
+  B=bRows.map((r,i)=>{const d=dt(r['Date']);const a=tm(r['Start']),b=tm(r['End']);
+    if(!d||isNaN(a)||isNaN(b)||!r['Staff'])return null;
+    if(r['Role'])ROLE[r['Staff']]=r['Role'];
+    const flags=(r['Flags']||'').split(',').map(s=>s.trim()).filter(Boolean);
+    return {i,d:iso(d),wk:iso(monday(d)),a,b:b>a?b:a+.25,p:r['Staff'],type:r['Booking Type']||'Other',label:r['Client / Label']||'',flags,clubs:(r['Club Grid(s)']||'').split(',').map(s=>short(s)).filter(Boolean),id:r['Booking ID']||''}}).filter(Boolean);
+  SH=(sRows||[]).map(r=>{const d=dt(r['Date']);const a=tm(r['Shift Start']),b=tm(r['Shift End']);
+    if(!d||isNaN(a)||isNaN(b)||!r['Employee'])return null;
+    if(r['Role']&&!ROLE[r['Employee']])ROLE[r['Employee']]=r['Role'];
+    return {d:iso(d),wk:iso(monday(d)),a,b,p:r['Employee'],club:r['Club (short)']||short(r['Club']||'')}}).filter(Boolean);
+  // same-person overlaps between bookings
+  B.forEach(x=>{x.x=B.some(o=>o!==x&&o.p===x.p&&o.d===x.d&&o.a<x.b&&x.a<o.b)});
+}
+
+// ---------- loading ----------
+function sheetId(s){const m=/\/d\/([a-zA-Z0-9_-]{20,})/.exec(s||'');return m?m[1]:(/^[a-zA-Z0-9_-]{20,}$/.test(s||'')?s:null)}
+async function getText(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.text()}
+const gviz=(id,tab)=>`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+let source=null;
+function status(msg,err){const s=$('status');s.textContent=msg;s.className=err?'err':''}
+async function loadFromSheet(id){
+  status('Loading from Google Sheets…');
+  try{
+    const [b,s]=await Promise.all([getText(gviz(id,'Bookings')),getText(gviz(id,'Schedule')).catch(()=>'')]);
+    const br=parseCSV(b);
+    if(!br.length||!('Staff' in br[0]))throw new Error('No Bookings tab with a Staff column was found');
+    ingest(br,s?parseCSV(s):[]);source={kind:'sheet',id};store.set('sheetId',id);start();
+  }catch(e){$('src').hidden=false;status('Could not read the sheet ('+e.message+'). Check that it is shared as "Anyone with the link can view", or load CSV files instead.',true)}
+}
+async function loadLocal(){
+  try{const [b,s]=await Promise.all([getText('Bookings.csv'),getText('Schedule.csv').catch(()=>'')]);ingest(parseCSV(b),s?parseCSV(s):[]);source={kind:'local'};start();return true}catch(e){return false}
+}
+$('files').onchange=async e=>{
+  let br=null,sr=[];
+  for(const f of e.target.files){const rows=parseCSV(await f.text());if(!rows.length)continue;
+    if('Booking Type' in rows[0]||'Staff' in rows[0])br=rows;else if('Employee' in rows[0])sr=rows}
+  if(!br){status('None of those files look like the Bookings tab (it needs Staff, Start, End and Booking Type columns).',true);return}
+  ingest(br,sr);source={kind:'file'};start();
+};
+$('loadSheet').onclick=()=>{const id=sheetId($('sheetUrl').value.trim());if(!id){status('That does not look like a Google Sheets link.',true);return}loadFromSheet(id)};
+$('sheetUrl').onkeydown=e=>{if(e.key==='Enter')$('loadSheet').click()};
+$('srcBtn').onclick=()=>{$('src').hidden=!$('src').hidden};
+$('reload').onclick=()=>{if(source&&source.kind==='sheet')loadFromSheet(source.id);else if(source&&source.kind==='local')loadLocal()};
+
+// ---------- state & render ----------
+const st={view:'day',wk:null,d:null,club:'',sort:'name',anon:store.get('anon')==='1',off:new Set()};
+let TYPES=[],COL={};
+function start(){
+  $('src').hidden=true;$('app').hidden=false;status('');
+  TYPES=[...new Set(B.map(b=>b.type))].sort((a,b)=>(a in TYPE_COLORS?0:1)-(b in TYPE_COLORS?0:1)||a.localeCompare(b));
+  let e=0;COL={};TYPES.forEach(t=>COL[t]=TYPE_COLORS[t]||EXTRA[e++%EXTRA.length]);
+  const weeks=[...new Set([...B,...SH].map(x=>x.wk))].sort();
+  const today=iso(new Date()),tw=iso(monday(new Date()));
+  if(!weeks.includes(st.wk))st.wk=weeks.includes(tw)?tw:weeks[0];
+  $('week').innerHTML=weeks.map(w=>{const d=new Date(w+'T00:00');return `<option value="${w}">Week of ${d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</option>`}).join('');
+  $('week').value=st.wk;
+  if(!weekDays().includes(st.d))st.d=weekDays().includes(today)?today:weekDays()[0];
+  const clubs=[...new Set([...B.flatMap(b=>b.clubs),...SH.map(s=>s.club)])].filter(Boolean).sort();
+  $('club').innerHTML='<option value="">All clubs</option>'+clubs.map(c=>`<option>${esc(c)}</option>`).join('');
+  if(!clubs.includes(st.club))st.club='';$('club').value=st.club;
+  $('anon').checked=st.anon;
+  $('sub').textContent=source.kind==='sheet'?'Live from the Google Sheet · Bookings + Schedule tabs':'From loaded CSV files';
+  draw();
+}
+function weekDays(){const m=new Date(st.wk+'T00:00');return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return iso(d)})}
+const dayName=d=>{const x=new Date(d+'T00:00');return DOW[x.getDay()]+' '+(x.getMonth()+1)+'/'+x.getDate()};
+const inClub=(clubs)=>!st.club||clubs.includes(st.club);
+function bookingsIn(days){return B.filter(b=>days.includes(b.d)&&!st.off.has(b.type)&&inClub(b.clubs))}
+function shiftsIn(days){return SH.filter(s=>days.includes(s.d)&&inClub([s.club]))}
+function staffList(bs,ss){
+  const ks=[...new Set([...bs.map(b=>b.p),...ss.map(s=>s.p)])];
+  const n=k=>bs.filter(b=>b.p===k).length,f=k=>Math.min(99,...bs.filter(b=>b.p===k).map(b=>b.a),...ss.filter(s=>s.p===k).map(s=>s.a));
+  const by={name:(a,b)=>a.localeCompare(b),count:(a,b)=>n(b)-n(a)||a.localeCompare(b),first:(a,b)=>f(a)-f(b)||a.localeCompare(b)}[st.sort];
+  return ks.sort(by);
+}
+function range(bs,ss){const all=[...bs,...ss];if(!all.length)return [6,21];return [Math.max(0,Math.floor(Math.min(...all.map(x=>x.a)))),Math.min(24,Math.ceil(Math.max(...all.map(x=>x.b))))]}
+const text=b=>st.anon&&b.type!=='Blocked time'?b.type:b.label||b.type;
+function lanes(list){const ends=[];list.sort((x,y)=>x.a-y.a||y.b-x.b).forEach(b=>{let l=ends.findIndex(e=>e<=b.a+1e-6);if(l<0){l=ends.length;ends.push(0)}ends[l]=b.b;b.lane=l});return Math.max(1,ends.length)}
+const role=r=>(r||'').replace('Assistant Fitness Manager','Asst. Fitness Mgr').replace('Senior Fitness Manager','Sr. Fitness Mgr').replace('Fitness Manager','Fitness Mgr');
+function who(k,clubs){return `<div class="who"><b title="${esc(k)}">${esc(k)}</b><span>${esc([role(ROLE[k]),clubs.join(' + ')].filter(Boolean).join(' · '))}</span></div>`}
+function blkCls(b){return 'blk'+(b.x?' x':'')+(b.type==='Fit Start'&&!b.flags.includes('Confirmed')?' un':'')}
+
+function stats(bs){
+  const fs=bs.filter(b=>b.type==='Fit Start');
+  const items=[[bs.filter(b=>b.type!=='Blocked time').length,'client bookings'],[fs.length,'Fit Starts'],[fs.filter(b=>b.flags.includes('First visit')).length,'first visits'],[fs.length?Math.round(fs.filter(b=>b.flags.includes('Confirmed')).length/fs.length*100)+'%':'–','Fit Starts confirmed'],[new Set(bs.map(b=>b.p)).size,'staff with bookings']];
+  $('stats').innerHTML=items.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+function legend(){
+  $('legend').innerHTML=TYPES.map(t=>`<button data-t="${esc(t)}" aria-pressed="${!st.off.has(t)}"><span class="sw" style="--c:${COL[t]}"></span>${esc(t)}</button>`).join('')+`<span class="k"><span class="sw sh"></span> Shift</span>`;
+}
+function drawDay(){
+  const days=[st.d],bs=bookingsIn(days),ss=shiftsIn(days);stats(bs);
+  const [T0,T1]=range(bs,ss),pct=h=>(h-T0)/(T1-T0)*100;
+  const hrs=[];for(let h=T0;h<=T1;h++)hrs.push(h);
+  const lines=hrs.map(h=>`<div class="hr" style="left:${pct(h)}%"></div>`).join('');
+  let html=`<div class="row head"><div class="who"><b>${dayName(st.d)}</b></div><div class="ruler">${hrs.map(h=>`<i style="left:${pct(h)}%">${fmt(h)}</i>`).join('')}</div><div class="tot">Booked</div></div>`;
+  const staff=staffList(bs,ss);
+  staff.forEach(k=>{
+    const mine=bs.filter(b=>b.p===k),sh=ss.filter(s=>s.p===k);
+    const n=lanes(mine),LH=n>1?30:36;
+    const clubs=[...new Set([...sh.map(s=>s.club),...mine.flatMap(b=>b.clubs)])];
+    const mins=Math.round(mine.reduce((t,b)=>t+(b.b-b.a)*60,0));
+    html+=`<div class="row">${who(k,clubs)}<div class="track" style="min-height:${n*LH+12}px">${lines}${sh.map(s=>`<div class="shift" style="left:${pct(s.a)}%;width:${pct(s.b)-pct(s.a)}%" data-tip="${esc('Shift '+fmt(s.a)+'–'+fmt(s.b)+' · '+s.club)}"></div>`).join('')}${mine.map(b=>`<button class="${blkCls(b)}" style="--c:${COL[b.type]};left:${pct(b.a)}%;width:calc(${pct(b.b)-pct(b.a)}% - 2px);top:${6+b.lane*LH}px;height:${LH-4}px" data-i="${b.i}" data-tip="${esc(fmt(b.a)+'–'+fmt(b.b)+' · '+text(b)+' · '+b.type)}">${b.flags.includes('Confirmed')?'✓ ':''}${esc(text(b))}${LH>=34?`<small>${fmt(b.a)}–${fmt(b.b)}</small>`:''}</button>`).join('')}</div><div class="tot"><b>${mine.length}</b>${mins?(mins/60).toFixed(1)+' h':''}</div></div>`;
+  });
+  if(!staff.length)html+=`<div class="empty">No bookings or shifts on ${dayName(st.d)}${st.club?' at '+esc(st.club):''}.</div>`;
+  $('grid').className='grid';$('grid').innerHTML=html;
+}
+function drawWeek(){
+  const days=weekDays(),bs=bookingsIn(days),ss=shiftsIn(days);stats(bs);
+  const [T0,T1]=range(bs,ss),pct=h=>(h-T0)/(T1-T0)*100;
+  let html=`<div class="row head"><div class="who"><b>${fmt(T0)}–${fmt(T1)}</b>each day</div><div class="wk">${days.map(d=>{const [a,b]=dayName(d).split(' ');return `<div class="dh" data-d="${d}" title="Open day view"><b>${a}</b>${b}</div>`}).join('')}</div><div class="tot">Booked</div></div>`;
+  const staff=staffList(bs,ss);
+  staff.forEach(k=>{
+    const mine=bs.filter(b=>b.p===k),sh=ss.filter(s=>s.p===k);
+    const clubs=[...new Set([...sh.map(s=>s.club),...mine.flatMap(b=>b.clubs)])];
+    html+=`<div class="row">${who(k,clubs)}<div class="wk">${days.map(d=>{
+      const db=mine.filter(b=>b.d===d),ds=sh.filter(s=>s.d===d);
+      if(!db.length&&!ds.length)return `<div><span class="off">Off</span></div>`;
+      const n=lanes(db);const h=Math.min(12,Math.floor(22/n));
+      return `<div>${db.length?`<span class="cnt">${db.length}</span>`:''}${ds.map(s=>`<div class="shift" style="left:${pct(s.a)}%;width:${pct(s.b)-pct(s.a)}%" data-tip="${esc('Shift '+fmt(s.a)+'–'+fmt(s.b)+' · '+s.club)}"></div>`).join('')}${db.map(b=>`<button class="${blkCls(b)}" style="--c:${COL[b.type]};left:${pct(b.a)}%;width:max(3px,calc(${pct(b.b)-pct(b.a)}% - 1px));top:${22+b.lane*h}px;height:${h-1}px" data-i="${b.i}" data-tip="${esc(dayName(d)+' '+fmt(b.a)+'–'+fmt(b.b)+' · '+text(b)+' · '+b.type)}" aria-label="${esc(text(b))}"></button>`).join('')}</div>`}).join('')}</div><div class="tot"><b>${mine.length}</b>${mine.filter(b=>b.type==='Fit Start').length} FS</div></div>`;
+  });
+  if(!staff.length)html+=`<div class="empty">No bookings or shifts this week${st.club?' at '+esc(st.club):''}.</div>`;
+  $('grid').className='grid wkg';$('grid').innerHTML=html;
+}
+function draw(){
+  document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));
+  $('days').innerHTML=weekDays().map(d=>`<button data-d="${d}" aria-pressed="${d===st.d}">${dayName(d).split(' ')[0]}</button>`).join('');
+  $('days').hidden=st.view!=='day';
+  legend();
+  st.view==='day'?drawDay():drawWeek();
+}
+
+// ---------- events ----------
+$('view').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;try{history.replaceState(null,'',location.search+'#'+st.view)}catch(_){}draw()};
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.d=b.dataset.d;draw()};
+$('week').onchange=e=>{st.wk=e.target.value;st.d=weekDays()[0];draw()};
+$('club').onchange=e=>{st.club=e.target.value;draw()};
+$('sort').onchange=e=>{st.sort=e.target.value;draw()};
+$('anon').onchange=e=>{st.anon=e.target.checked;store.set('anon',st.anon?'1':'0');$('detail').hidden=true;draw()};
+$('legend').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;st.off.has(t)?st.off.delete(t):st.off.add(t);draw()};
+$('grid').onclick=e=>{
+  const h=e.target.closest('.dh');if(h){st.d=h.dataset.d;st.view='day';draw();return}
+  const k=e.target.closest('.blk');if(!k)return;const b=B.find(x=>x.i===+k.dataset.i);if(!b)return;
+  const rows=[['Time',fmt(b.a)+' – '+fmt(b.b)+' ('+Math.round((b.b-b.a)*60)+' min)'],['Staff',b.p+(ROLE[b.p]?' · '+ROLE[b.p]:'')],['Type',b.type],['Flags',b.flags.join(', ')||'None'],['Club grid',b.clubs.join(', ')],['Booking ID',b.id]];
+  if(b.x)rows.push(['Note','Overlaps another booking for '+b.p]);
+  $('detail').innerHTML=`<button class="close" aria-label="Close">×</button><h3>${esc(text(b))}</h3><div class="t">${esc(dayName(b.d))}</div><dl>${rows.filter(r=>r[1]).map(([a,v])=>`<dt>${a}</dt><dd style="margin:0">${esc(v)}</dd>`).join('')}</dl>`;
+  $('detail').hidden=false;
+};
+$('detail').onclick=e=>{if(e.target.closest('.close'))$('detail').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('detail').hidden=true});
+const tip=$('tip');
+document.addEventListener('pointermove',e=>{const b=e.target.closest('[data-tip]');if(!b||e.pointerType!=='mouse'){tip.hidden=true;return}tip.textContent=b.dataset.tip;tip.hidden=false;tip.style.left=Math.min(e.clientX+12,innerWidth-290)+'px';tip.style.top=(e.clientY+14)+'px'});
+
+// ---------- boot ----------
+if(location.hash==='#week')st.view='week';
+(async()=>{
+  const q=new URLSearchParams(location.search).get('sheet');
+  const id=sheetId(q)||sheetId(store.get('sheetId'));
+  if(id){$('sheetUrl').value='https://docs.google.com/spreadsheets/d/'+id+'/';await loadFromSheet(id);return}
+  if(await loadLocal())return;
+  $('src').hidden=false;
+})();
+}
+</script>
+</body>
+</html>
