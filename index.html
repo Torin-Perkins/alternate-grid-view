@@ -6,106 +6,144 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Bookings Grid View</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Big+Shoulders+Display:wght@800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="usapt-logo.png">
 <style>
-/* VOICE work: a front-desk booking board for fitness managers
-   IDEA the appointment book: one lane per staff member, shift as the paper behind, each booking a block on it
-   PICTURE the lane grid itself (day or week), blocks coloured by booking type
-   COLOUR white / near-black ground, ink, Fit Start blue leads, grey for blocked time, orange and green for the rest
-   TYPE Inter Tight + Inter
-   LAYOUT title + stats across the top, controls row, grid full width with sticky names; phone: grid scrolls inside its box */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#14171a,#eef1f4);--mute:light-dark(#5d6670,#9aa4ae);--line:light-dark(#e4e8ec,#262b30);--soft:light-dark(#f4f6f8,#1b1f23);--shift:light-dark(#e9eef4,#232a31);--shiftEdge:light-dark(#c9d3de,#3a4450);--alarm:light-dark(#d91e18,#ff5a4f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE work: a booking board for USA Personal Training managers
+   IDEA the same brand as the USA PT Gym Map: navy header bar, striped navy title band, red accents
+   PICTURE the lane grid itself (day or week), blocks coloured by booking type on each person's shift
+   COLOUR white / deep navy ground, navy #073c74, red #d22626, booking types blue, grey, orange, green
+   TYPE Big Shoulders Display headlines, Barlow Condensed labels, Barlow text
+   LAYOUT navy bar, title band, stat tiles, controls, grid card with navy top rule; phone: grid scrolls in its box */
+:root{
+  --bg:#ffffff;--ink:#0f1c2e;--mute:#56677e;--line:#dde4ee;--soft:#f2f5f9;--panel:#f2f5f9;
+  --navy:#073c74;--navy-deep:#052a52;--red:#d22626;--red-soft:#ff8a93;
+  --shift:#e8eef6;--shiftEdge:#b9c7d9;--alarm:#d22626;--on:#073c74;--onInk:#fff;
+  --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-label:"Barlow Condensed","Arial Narrow",sans-serif;
+  --font-head:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --band:linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.05) 58% 66%,transparent 66% 72%,rgba(255,255,255,.04) 72% 78%,transparent 78%),linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 100%);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1626;--ink:#e8eef6;--mute:#9db0c8;--line:#22344d;--soft:#13233a;--panel:#13233a;--shift:#16294a;--shiftEdge:#2f4a70;--alarm:#ff7b6b;--on:#e8eef6;--onInk:#0b1626}}
+:root[data-theme="dark"]{--bg:#0b1626;--ink:#e8eef6;--mute:#9db0c8;--line:#22344d;--soft:#13233a;--panel:#13233a;--shift:#16294a;--shiftEdge:#2f4a70;--alarm:#ff7b6b;--on:#e8eef6;--onInk:#0b1626}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:28px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
-h1{font:700 clamp(28px,4vw,40px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
-.sub{color:var(--mute);margin:0}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:end;margin-bottom:20px}
-.stats{display:flex;gap:26px;flex-wrap:wrap}
-.stat b{display:block;font:600 26px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
-.stat span{color:var(--mute);font-size:13px}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-body);overflow-x:clip}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#bar{background:var(--navy);display:flex;align-items:center;gap:14px;min-height:56px;padding-top:env(safe-area-inset-top,0px)}
+#bar .brand{display:flex;background:#fff;border-radius:3px;padding:3px 5px;line-height:0;flex:none}
+#bar .brand img{height:34px;width:auto}
+#bar .tab{color:#fff;font:700 14px/1 var(--font-label);text-transform:uppercase;letter-spacing:.12em;padding:20px 4px 17px;border-bottom:3px solid var(--red);white-space:nowrap}
+#bar .act{margin-left:auto;display:flex;gap:8px}
+.bbtn{font:700 13px/1 var(--font-label);text-transform:uppercase;letter-spacing:.1em;border:0;border-radius:3px;padding:10px 14px;cursor:pointer;background:var(--red);color:#fff;min-height:38px}
+.bbtn:hover{background:#b51f1f}
+.bbtn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.bbtn.ghost:hover{background:rgba(255,255,255,.1)}
+.wrap{max-width:1500px;margin:0 auto;padding-block:16px 56px}
+.head{background:var(--band);color:#fff;border-radius:4px;padding:22px 24px;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 24px;align-items:flex-end}
+h1{font:900 clamp(34px,5vw,46px)/1 var(--font-head);text-transform:uppercase;letter-spacing:.005em;margin:0 0 6px}
+.sub{color:rgba(255,255,255,.78);margin:0}
+.hf{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.hf label{display:flex;flex-direction:column;gap:4px;color:var(--red-soft);font:700 12px/1 var(--font-label);text-transform:uppercase;letter-spacing:.14em}
+.hf select{background:#fff;color:#0f1c2e;border-color:transparent;min-width:180px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border-left:4px solid var(--red);border-radius:3px;padding:12px 14px}
+.stat span{display:block;font:700 11.5px/1.2 var(--font-label);text-transform:uppercase;letter-spacing:.14em;color:var(--mute)}
+.stat b{display:block;font:800 32px/1.05 var(--font-head);margin-bottom:4px;font-variant-numeric:tabular-nums}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{font:500 14px Inter,sans-serif;background:none;color:var(--ink);border:0;padding:9px 12px;cursor:pointer;min-height:40px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.seg button{font:700 13px/1 var(--font-label);text-transform:uppercase;letter-spacing:.08em;background:none;color:var(--ink);border:0;padding:9px 12px;cursor:pointer;min-height:40px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button:hover{background:var(--soft)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-select,input[type=text]{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
-.btn{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer}
-.btn:hover{background:var(--soft)}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;font-size:13px;align-items:center}
-.legend button{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink);font:13px Inter,sans-serif;cursor:pointer;padding:4px 0}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--onInk)}
+select,input[type=text]{font:16px var(--font-body);padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);min-height:40px}
+.btn{font:700 13px/1 var(--font-label);text-transform:uppercase;letter-spacing:.08em;border:1.5px solid var(--navy);color:var(--navy);background:transparent;border-radius:3px;padding:10px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center}
+.btn:hover{background:var(--navy);color:#fff}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:#b51f1f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.pri){border-color:#9db0c8;color:#e8eef6}}
+:root[data-theme="dark"] .btn:not(.pri){border-color:#9db0c8;color:#e8eef6}
+label.chk{display:inline-flex;gap:6px;align-items:center;font:700 13px/1 var(--font-label);text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;align-items:center}
+.legend button,.legend .k{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink);font:700 12.5px/1 var(--font-label);text-transform:uppercase;letter-spacing:.08em;cursor:pointer;padding:6px 0}
 .legend button[aria-pressed=false]{opacity:.35}
-.legend .k{color:var(--mute)}
-.sw{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
-.sw.sh{background:var(--shift);border:1px solid var(--shiftEdge)}
-.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:78vh}
+.legend .k{color:var(--mute);cursor:default}
+.sw{width:12px;height:12px;border-radius:2px;background:var(--c);display:inline-block}
+.sw.sh{background:var(--shift);border:1px solid var(--shiftEdge);border-left:3px solid var(--navy)}
+.scroll{overflow:auto;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:4px;max-height:78vh}
 .grid{min-width:1640px}
 .grid.wkg{min-width:980px}
 .row{display:grid;grid-template-columns:200px minmax(0,1fr) 78px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
-.row.head{position:sticky;top:0;background:var(--bg);z-index:3;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.row.head2{position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:1px solid var(--line);font:700 12px/1.2 var(--font-label);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
 .who{padding:8px 12px;border-right:1px solid var(--line);position:sticky;left:0;background:var(--bg);z-index:2}
-.who b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who span{color:var(--mute);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who b{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{color:var(--mute);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head2 .who b{font:800 18px/1.1 var(--font-head);color:var(--ink);letter-spacing:.01em}
 .tot{padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);align-self:center;font-size:13px;color:var(--mute)}
-.tot b{display:block;color:var(--ink);font-size:15px}
+.tot b{display:block;color:var(--ink);font:800 20px/1.05 var(--font-head)}
 .track{position:relative;min-height:46px}
 .hr{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.ruler{position:relative;height:30px}
-.ruler i{position:absolute;top:8px;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.ruler{position:relative;height:32px}
+.ruler i{position:absolute;top:10px;transform:translateX(-50%);font-style:normal;white-space:nowrap}
 .ruler i:first-child{transform:translateX(3px)}.ruler i:last-child{transform:translateX(calc(-100% - 3px))}
-.shift{position:absolute;top:3px;bottom:3px;background:var(--shift);border-left:2px solid var(--shiftEdge);border-radius:4px}
-.blk{position:absolute;border-radius:5px;background:var(--c);color:#fff;font-size:12px;line-height:1.15;padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:0;text-align:left;font-family:inherit;box-shadow:0 0 0 1px var(--bg)}
-.blk small{display:block;opacity:.85;font-size:11px}
+.shift{position:absolute;top:3px;bottom:3px;background:var(--shift);border-left:3px solid var(--navy);border-radius:2px}
+.blk{position:absolute;border-radius:3px;background:var(--c);color:#fff;font:600 12.5px/1.15 var(--font-body);padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:0;text-align:left;box-shadow:0 0 0 1px var(--bg)}
+.blk small{display:block;opacity:.88;font:600 11.5px/1.15 var(--font-label);letter-spacing:.03em}
 .blk:hover,.blk:focus-visible{filter:brightness(1.1);outline:2px solid var(--ink);outline-offset:1px;z-index:1}
-.blk.x{outline:2px solid var(--alarm)}
+.blk.x{outline:2px solid var(--alarm);outline-offset:1px}
 .blk.un{background:repeating-linear-gradient(135deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 72%,#fff) 6px 9px)}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wk>div{position:relative;border-left:1px solid var(--line);min-height:50px}
 .wk>div:first-child{border-left:0}
-.wk .shift{top:auto;bottom:6px;height:6px;border-left:0;border-radius:3px;background:var(--shiftEdge)}
+.wk .shift{top:auto;bottom:6px;height:6px;border-left:0;border-radius:2px;background:var(--shiftEdge)}
 .wk .blk{padding:0;height:12px;border-radius:2px;box-shadow:none}
-.wk .cnt{position:absolute;left:6px;top:4px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.wk .off{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.wk .cnt{position:absolute;left:6px;top:4px;font:700 12px/1 var(--font-label);color:var(--mute);font-variant-numeric:tabular-nums}
+.wk .off{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font:700 12px/1 var(--font-label);text-transform:uppercase;letter-spacing:.1em}
 .dh{padding:6px;text-align:center;cursor:pointer}
 .dh:hover{background:var(--soft)}
-.dh b{display:block;color:var(--ink);font-size:13px}
+.dh b{display:block;color:var(--ink);font:800 16px/1.1 var(--font-head)}
 .empty{padding:60px 20px;text-align:center;color:var(--mute)}
-.note{color:var(--mute);font-size:13px;margin-top:12px}
-#src{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px;background:var(--soft)}
-#src h2{font:600 18px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
-#src p{margin:0 0 12px;color:var(--mute);font-size:14px;max-width:70ch}
+.note{color:var(--mute);font-size:13.5px;margin-top:12px}
+#src{border:1px solid var(--line);border-top:4px solid var(--red);border-radius:4px;padding:18px;margin-bottom:16px;background:var(--panel)}
+#src h2{font:800 22px/1.1 var(--font-head);text-transform:uppercase;margin:0 0 6px}
+#src p{margin:0 0 12px;color:var(--mute);font-size:14.5px;max-width:72ch}
 #src .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #src input[type=text]{flex:1 1 320px}
-#status{font-size:13px;color:var(--mute);margin-top:10px}
-#status.err{color:var(--alarm)}
-#detail{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:10}
-#detail h3{margin:0 0 2px;font:600 18px/1.25 "Inter Tight",sans-serif;padding-right:28px}
-#detail .t{color:var(--mute);font-size:14px;margin-bottom:10px}
+#status{font-size:13.5px;color:var(--mute);margin-top:10px}
+#status.err{color:var(--alarm);font-weight:600}
+#detail{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:4px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:10}
+#detail h3{margin:0 0 2px;font:800 22px/1.1 var(--font-head);text-transform:uppercase;padding-right:28px}
+#detail .t{color:var(--mute);font:700 12.5px/1.2 var(--font-label);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
 #detail dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:14px}
-#detail dt{color:var(--mute)}
-#detail .close{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:8px}
+#detail dt{color:var(--mute);font:700 12px/1.6 var(--font-label);text-transform:uppercase;letter-spacing:.08em}
+#detail .close{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:3px}
 #detail .close:hover{background:var(--soft)}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:13px;z-index:11;max-width:280px}
-@media(max-width:600px){.grid{min-width:1300px}.row{grid-template-columns:120px minmax(0,1fr) 60px}.who{padding:6px 8px}.who span{display:none}}
+#tip{position:fixed;pointer-events:none;background:var(--navy-deep);color:#fff;padding:6px 9px;border-radius:3px;font-size:13px;z-index:11;max-width:280px}
+@media(max-width:600px){.row{grid-template-columns:120px minmax(0,1fr) 60px}.grid{min-width:1300px}.who{padding:6px 8px}.who span{display:none}#bar .tab{display:none}.head{padding:18px 16px}.hf,.hf label,.hf select{width:100%}}
 @media(hover:none){#tip{display:none}}
 </style>
 </head>
 <body>
-<div class="band">
-  <div class="top">
+<nav id="bar" class="gut">
+  <a class="brand" href="./" title="USA Personal Training"><img src="usapt-logo.png" alt="USA Personal Training" width="232" height="139"></a>
+  <span class="tab">Bookings grid</span>
+  <div class="act"><button class="bbtn ghost" id="srcBtn" type="button">Data source</button><button class="bbtn" id="reload" type="button" title="Fetch the latest data">Refresh</button></div>
+</nav>
+<div class="wrap gut">
+  <div class="head">
     <div>
-      <h1>Bookings grid</h1>
-      <p class="sub" id="sub">Each booking as a block on its staff member's shift</p>
+      <h1>Bookings Grid</h1>
+      <p class="sub" id="sub">Loading the schedule…</p>
     </div>
-    <div class="stats" id="stats"></div>
+    <div class="hf" id="hf" hidden>
+      <label>Week<select id="week"></select></label>
+      <label>Club<select id="club"></select></label>
+    </div>
   </div>
+  <div class="stats" id="stats"></div>
 
   <section id="src" hidden>
     <h2>Load the schedule</h2>
@@ -122,13 +160,9 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:p
   <div id="app" hidden>
     <div class="ctrl">
       <div class="seg" id="view"><button data-v="day">Day</button><button data-v="week">Week</button></div>
-      <select id="week" aria-label="Week"></select>
       <div class="seg" id="days"></div>
-      <select id="club" aria-label="Club"></select>
       <select id="sort" aria-label="Sort staff"><option value="name">Sort by name</option><option value="count">Most bookings</option><option value="first">Earliest start</option></select>
       <label class="chk"><input type="checkbox" id="anon"> Hide client names</label>
-      <button class="btn" id="reload" title="Fetch the latest data">Refresh</button>
-      <button class="btn" id="srcBtn">Data source</button>
     </div>
     <div class="legend" id="legend"></div>
     <div class="scroll"><div class="grid" id="grid"></div></div>
@@ -140,10 +174,11 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:p
 
 <script>
 {
-const TYPE_COLORS={'Fit Start':'#2f6fdb','Blocked time':'#7b8794','Manager Comp Session':'#e0762b','Personal Training-Corp':'#22936a'};
-const EXTRA=['#c2417a','#7a5bd6','#b8901a','#1a93ad','#8a6248'];
+const TYPE_COLORS={'Fit Start':'#2b6cb0','Blocked time':'#7d8696','Manager Comp Session':'#e07a1f','Personal Training-Corp':'#2a9d4b'};
+const EXTRA=['#6a3fb5','#c8102e','#b8901a','#1a93ad','#8a6248'];
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const $=id=>document.getElementById(id);
+const DEFAULT_SHEET='1HWxYZDhgJTVuhRJZfDgVUa7WQo9yFYwcYE4rG6yABus'; // Sales Team Schedule Database
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 // ---------- parsing ----------
@@ -194,8 +229,8 @@ async function loadFromSheet(id){
     const [b,s]=await Promise.all([getText(gviz(id,'Bookings')),getText(gviz(id,'Schedule')).catch(()=>'')]);
     const br=parseCSV(b);
     if(!br.length||!('Staff' in br[0]))throw new Error('No Bookings tab with a Staff column was found');
-    ingest(br,s?parseCSV(s):[]);source={kind:'sheet',id};store.set('sheetId',id);start();
-  }catch(e){$('src').hidden=false;status('Could not read the sheet ('+e.message+'). Check that it is shared as "Anyone with the link can view", or load CSV files instead.',true)}
+    ingest(br,s?parseCSV(s):[]);source={kind:'sheet',id};if(id!==DEFAULT_SHEET)store.set('sheetId',id);start();return true;
+  }catch(e){$('src').hidden=false;$('sub').textContent='Could not load the schedule';status('Could not read the sheet ('+e.message+'). Check that it is shared as "Anyone with the link can view", or load CSV files instead.',true);return false}
 }
 async function loadLocal(){
   try{const [b,s]=await Promise.all([getText('Bookings.csv'),getText('Schedule.csv').catch(()=>'')]);ingest(parseCSV(b),s?parseCSV(s):[]);source={kind:'local'};start();return true}catch(e){return false}
@@ -216,7 +251,7 @@ $('reload').onclick=()=>{if(source&&source.kind==='sheet')loadFromSheet(source.i
 const st={view:'day',wk:null,d:null,club:'',sort:'name',anon:store.get('anon')==='1',off:new Set()};
 let TYPES=[],COL={};
 function start(){
-  $('src').hidden=true;$('app').hidden=false;status('');
+  $('src').hidden=true;$('app').hidden=false;$('hf').hidden=false;status('');
   TYPES=[...new Set(B.map(b=>b.type))].sort((a,b)=>(a in TYPE_COLORS?0:1)-(b in TYPE_COLORS?0:1)||a.localeCompare(b));
   let e=0;COL={};TYPES.forEach(t=>COL[t]=TYPE_COLORS[t]||EXTRA[e++%EXTRA.length]);
   const weeks=[...new Set([...B,...SH].map(x=>x.wk))].sort();
@@ -229,7 +264,7 @@ function start(){
   $('club').innerHTML='<option value="">All clubs</option>'+clubs.map(c=>`<option>${esc(c)}</option>`).join('');
   if(!clubs.includes(st.club))st.club='';$('club').value=st.club;
   $('anon').checked=st.anon;
-  $('sub').textContent=source.kind==='sheet'?'Live from the Google Sheet · Bookings + Schedule tabs':'From loaded CSV files';
+  $('sub').textContent=(source.kind==='sheet'?'Live from the Sales Team Schedule sheet':'From loaded CSV files')+' · loaded '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   draw();
 }
 function weekDays(){const m=new Date(st.wk+'T00:00');return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return iso(d)})}
@@ -263,7 +298,7 @@ function drawDay(){
   const [T0,T1]=range(bs,ss),pct=h=>(h-T0)/(T1-T0)*100;
   const hrs=[];for(let h=T0;h<=T1;h++)hrs.push(h);
   const lines=hrs.map(h=>`<div class="hr" style="left:${pct(h)}%"></div>`).join('');
-  let html=`<div class="row head"><div class="who"><b>${dayName(st.d)}</b></div><div class="ruler">${hrs.map(h=>`<i style="left:${pct(h)}%">${fmt(h)}</i>`).join('')}</div><div class="tot">Booked</div></div>`;
+  let html=`<div class="row head2"><div class="who"><b>${dayName(st.d)}</b></div><div class="ruler">${hrs.map(h=>`<i style="left:${pct(h)}%">${fmt(h)}</i>`).join('')}</div><div class="tot">Booked</div></div>`;
   const staff=staffList(bs,ss);
   staff.forEach(k=>{
     const mine=bs.filter(b=>b.p===k),sh=ss.filter(s=>s.p===k);
@@ -278,7 +313,7 @@ function drawDay(){
 function drawWeek(){
   const days=weekDays(),bs=bookingsIn(days),ss=shiftsIn(days);stats(bs);
   const [T0,T1]=range(bs,ss),pct=h=>(h-T0)/(T1-T0)*100;
-  let html=`<div class="row head"><div class="who"><b>${fmt(T0)}–${fmt(T1)}</b>each day</div><div class="wk">${days.map(d=>{const [a,b]=dayName(d).split(' ');return `<div class="dh" data-d="${d}" title="Open day view"><b>${a}</b>${b}</div>`}).join('')}</div><div class="tot">Booked</div></div>`;
+  let html=`<div class="row head2"><div class="who"><b>${fmt(T0)}–${fmt(T1)}</b>each day</div><div class="wk">${days.map(d=>{const [a,b]=dayName(d).split(' ');return `<div class="dh" data-d="${d}" title="Open day view"><b>${a}</b>${b}</div>`}).join('')}</div><div class="tot">Booked</div></div>`;
   const staff=staffList(bs,ss);
   staff.forEach(k=>{
     const mine=bs.filter(b=>b.p===k),sh=ss.filter(s=>s.p===k);
@@ -325,10 +360,10 @@ document.addEventListener('pointermove',e=>{const b=e.target.closest('[data-tip]
 if(location.hash==='#week')st.view='week';
 (async()=>{
   const q=new URLSearchParams(location.search).get('sheet');
-  const id=sheetId(q)||sheetId(store.get('sheetId'));
-  if(id){$('sheetUrl').value='https://docs.google.com/spreadsheets/d/'+id+'/';await loadFromSheet(id);return}
-  if(await loadLocal())return;
-  $('src').hidden=false;
+  const id=sheetId(q)||sheetId(store.get('sheetId'))||DEFAULT_SHEET;
+  $('sheetUrl').value='https://docs.google.com/spreadsheets/d/'+id+'/';
+  if(await loadFromSheet(id))return;
+  await loadLocal();
 })();
 }
 </script>

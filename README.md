@@ -11,14 +11,17 @@ from the **Schedule** tab.
 
 ## Data
 
-No schedule data is stored in this repo. The page reads the sheet in the browser:
+The page loads the **Sales Team Schedule Database** Google Sheet automatically (`DEFAULT_SHEET` in `index.html`)
+every time it opens, so it always shows the current tabs. Hit **Refresh** to pull again.
+The sheet must stay shared as "Anyone with the link can view".
 
-1. Open the site and paste the Google Sheet link (the sheet must be shared as "Anyone with the link can view"), or
-   open it as `https://<user>.github.io/alternate-grid-view/?sheet=<SHEET_ID>`. The link is remembered in that browser.
-2. Or click **Choose CSV files** and pick CSV exports of the `Bookings` and `Schedule` tabs.
+- Another sheet with the same tabs: open `?sheet=<SHEET_ID>` or paste its link under **Data source** (remembered in that browser).
+- Offline: **Data source → Choose CSV files** and pick CSV exports of the `Bookings` and `Schedule` tabs.
 
 Expected columns: Bookings — `Date, Start, End, Staff, Role, Booking Type, Client / Label, Flags, Club Grid(s), Booking ID`;
 Schedule — `Date, Employee, Role, Shift Start, Shift End, Club (short)`.
+
+Styling matches the USA PT Gym Map (navy bar, striped title band, red accents, Big Shoulders Display / Barlow).
 
 ## Publishing
 
