@@ -41,7 +41,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-body);overf
 .bbtn:hover{background:#b51f1f}
 .bbtn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .bbtn.ghost:hover{background:rgba(255,255,255,.1)}
-.wrap{max-width:1500px;margin:0 auto;padding-block:16px 56px}
+.wrap{max-width:1400px;margin:0 auto;padding-block:16px 56px}
 .head{background:var(--band);color:#fff;border-radius:4px;padding:22px 24px;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 24px;align-items:flex-end}
 h1{font:900 clamp(34px,5vw,46px)/1 var(--font-head);text-transform:uppercase;letter-spacing:.005em;margin:0 0 6px}
 .sub{color:rgba(255,255,255,.78);margin:0}
@@ -51,8 +51,13 @@ h1{font:900 clamp(34px,5vw,46px)/1 var(--font-head);text-transform:uppercase;let
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--panel);border-left:4px solid var(--red);border-radius:3px;padding:12px 14px}
 .stat span{display:block;font:700 11.5px/1.2 var(--font-label);text-transform:uppercase;letter-spacing:.14em;color:var(--mute)}
-.stat b{display:block;font:800 32px/1.05 var(--font-head);margin-bottom:4px;font-variant-numeric:tabular-nums}
-.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.stat b{display:block;font:800 32px/1.05 var(--font-head);margin:4px 0 2px;font-variant-numeric:tabular-nums}
+button.link{background:none;border:0;padding:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer}
+.card{border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:4px;padding:14px;margin-bottom:16px}
+.card-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card h2{font:800 19px/1.1 var(--font-head);text-transform:uppercase;letter-spacing:.01em;margin:0}
+.hint{color:var(--mute);font-size:12.5px;margin:0 0 10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .seg button{font:700 13px/1 var(--font-label);text-transform:uppercase;letter-spacing:.08em;background:none;color:var(--ink);border:0;padding:9px 12px;cursor:pointer;min-height:40px}
 .seg button+button{border-left:1px solid var(--line)}
@@ -72,7 +77,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font:700 13px/1 var(--f
 .legend .k{color:var(--mute);cursor:default}
 .sw{width:12px;height:12px;border-radius:2px;background:var(--c);display:inline-block}
 .sw.sh{background:var(--shift);border:1px solid var(--shiftEdge);border-left:3px solid var(--navy)}
-.scroll{overflow:auto;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:4px;max-height:78vh}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:4px;max-height:78vh}
 .grid{min-width:1640px}
 .grid.wkg{min-width:980px}
 .row{display:grid;grid-template-columns:200px minmax(0,1fr) 78px;border-top:1px solid var(--line)}
@@ -122,7 +127,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font:700 13px/1 var(--f
 #detail .close{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:3px}
 #detail .close:hover{background:var(--soft)}
 #tip{position:fixed;pointer-events:none;background:var(--navy-deep);color:#fff;padding:6px 9px;border-radius:3px;font-size:13px;z-index:11;max-width:280px}
-@media(max-width:600px){.row{grid-template-columns:120px minmax(0,1fr) 60px}.grid{min-width:1300px}.who{padding:6px 8px}.who span{display:none}#bar .tab{display:none}.head{padding:18px 16px}.hf,.hf label,.hf select{width:100%}}
+@media(max-width:600px){.card{padding:10px}.row{grid-template-columns:120px minmax(0,1fr) 60px}.grid{min-width:1300px}.who{padding:6px 8px}.who span{display:none}#bar .tab{display:none}.head{padding:18px 16px}.hf,.hf label,.hf select{width:100%}}
 @media(hover:none){#tip{display:none}}
 </style>
 </head>
@@ -130,13 +135,13 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font:700 13px/1 var(--f
 <nav id="bar" class="gut">
   <a class="brand" href="./" title="USA Personal Training"><img src="usapt-logo.png" alt="USA Personal Training" width="232" height="139"></a>
   <span class="tab">Bookings grid</span>
-  <div class="act"><button class="bbtn ghost" id="srcBtn" type="button">Data source</button><button class="bbtn" id="reload" type="button" title="Fetch the latest data">Refresh</button></div>
+  <div class="act"><button class="bbtn" id="srcBtn" type="button">Data source</button></div>
 </nav>
 <div class="wrap gut">
   <div class="head">
     <div>
       <h1>Bookings Grid</h1>
-      <p class="sub" id="sub">Loading the schedule…</p>
+      <p class="sub"><span id="sub">Loading the schedule…</span> <button class="link" id="reload" type="button" title="Fetch the latest data">Refresh</button></p>
     </div>
     <div class="hf" id="hf" hidden>
       <label>Week<select id="week"></select></label>
@@ -158,15 +163,20 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font:700 13px/1 var(--f
   </section>
 
   <div id="app" hidden>
+    <section class="card">
+    <div class="card-head">
+      <h2>Schedule</h2>
     <div class="ctrl">
       <div class="seg" id="view"><button data-v="day">Day</button><button data-v="week">Week</button></div>
       <div class="seg" id="days"></div>
       <select id="sort" aria-label="Sort staff"><option value="name">Sort by name</option><option value="count">Most bookings</option><option value="first">Earliest start</option></select>
       <label class="chk"><input type="checkbox" id="anon"> Hide client names</label>
     </div>
+    </div>
+    <p class="hint">Grey band = scheduled shift. Striped blocks are Fit Starts that are not yet confirmed. A red outline marks two bookings for the same person at the same time. Click any block for details.</p>
     <div class="legend" id="legend"></div>
     <div class="scroll"><div class="grid" id="grid"></div></div>
-    <p class="note">Grey band = scheduled shift. Striped blocks are Fit Starts that are not yet confirmed. A red outline marks two bookings for the same person at the same time. Click any block for details.</p>
+    </section>
   </div>
 </div>
 <div id="detail" hidden></div>
@@ -288,7 +298,7 @@ function blkCls(b){return 'blk'+(b.x?' x':'')+(b.type==='Fit Start'&&!b.flags.in
 function stats(bs){
   const fs=bs.filter(b=>b.type==='Fit Start');
   const items=[[bs.filter(b=>b.type!=='Blocked time').length,'client bookings'],[fs.length,'Fit Starts'],[fs.filter(b=>b.flags.includes('First visit')).length,'first visits'],[fs.length?Math.round(fs.filter(b=>b.flags.includes('Confirmed')).length/fs.length*100)+'%':'–','Fit Starts confirmed'],[new Set(bs.map(b=>b.p)).size,'staff with bookings']];
-  $('stats').innerHTML=items.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('stats').innerHTML=items.map(([v,l])=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`).join('');
 }
 function legend(){
   $('legend').innerHTML=TYPES.map(t=>`<button data-t="${esc(t)}" aria-pressed="${!st.off.has(t)}"><span class="sw" style="--c:${COL[t]}"></span>${esc(t)}</button>`).join('')+`<span class="k"><span class="sw sh"></span> Shift</span>`;
