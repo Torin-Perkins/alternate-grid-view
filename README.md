@@ -1,13 +1,17 @@
-# Bookings grid view
+# USA PT Schedule
 
-A static page (GitHub Pages) that shows the **Bookings** tab of the sales-team schedule sheet as a calendar grid:
-one row per staff member, each booking as a block coloured by booking type, on top of the person's scheduled shift
-from the **Schedule** tab.
+A static page (GitHub Pages) that shows the **Bookings** and **Schedule** tabs of the Sales Team Schedule sheet,
+laid out exactly like the **Schedule** tab of the USA PT Gym Map (`Torin-Perkins/Interactible-gym-map`, as of Dec 3 2026):
 
-- **Day view**: time ruler across the top; blocks show the client or label and the time. Click a block for full details.
-- **Week view**: each person × each day, with a booking count per day; click a day heading to open it.
-- Filters: week, club, booking type (click the legend), sort order, and a "Hide client names" switch for screen sharing.
-- Striped blocks are Fit Starts not yet confirmed; a red outline means two bookings overlap for the same person.
+- `style.css` is the gym map's stylesheet, copied unchanged; `index.html` uses the same markup and classes as its
+  Schedule tab (`schedule.js` there).
+- **Day view**: time runs down, one column per staff member, their shift shaded and each booking a block coloured by
+  type (striped until the client confirms, ✓ when confirmed). Click a block for the client, flags and booking ID.
+- **Week view**: per-person table of shifts, hours and bookings for each day, grouped by club.
+- Filters: Company / Week / Club, AFMs & CSTs / FMs & Sr. FMs / Everyone, and name search. Tiles for sessions booked,
+  upcoming confirmed, Fit Starts, Fit Starts confirmed and staff with bookings.
+
+To refresh the look after the gym map changes, copy its `style.css` over this one.
 
 ## Data
 
@@ -20,8 +24,6 @@ The sheet must stay shared as "Anyone with the link can view".
 
 Expected columns: Bookings — `Date, Start, End, Staff, Role, Booking Type, Client / Label, Flags, Club Grid(s), Booking ID`;
 Schedule — `Date, Employee, Role, Shift Start, Shift End, Club (short)`.
-
-Styling matches the USA PT Gym Map (navy bar, striped title band, red accents, Big Shoulders Display / Barlow).
 
 ## Publishing
 
